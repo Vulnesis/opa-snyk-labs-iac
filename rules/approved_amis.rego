@@ -11,7 +11,7 @@ import data.vulnetix.snyk_labs.helpers
 metadata := {
 	"id": "SNYK-LABS-AMI-001",
 	"name": "EC2 instance is using an unapproved AMI",
-	"description": "Each `aws_instance` AMI must be in an allowlist. Fork and tailor the `_approved_amis` set for your environment.",
+	"description": "Each `aws_instance` AMI must be in an allowlist. Fork and tailor the `_approved_amis` set for your environment. Template: ships with an empty `_approved_amis` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html",
 	"languages": ["terraform"],
 	"severity": "high",
@@ -22,17 +22,18 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "ec2", "ami", "terraform"],
+	"tags": ["template", "aws", "ec2", "ami", "terraform"],
 }
 
-_approved_amis := {
-	"ami-00c39f71452c08778",
-	"ami-02f97949d306b597a",
-	"ami-04581fbf744a7d11f",
-	"ami-0533def491c57d991",
-}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (ami-00c39f71452c08778 and three more) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_approved_amis := set()
 
 findings contains finding if {
+	count(_approved_amis) > 0
 	some path, content in input.file_contents
 	helpers.is_tf(path)
 	some block in helpers.resource_blocks(content, "aws_instance")
