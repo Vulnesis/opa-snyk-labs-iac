@@ -18,12 +18,16 @@ Key differences from the upstream Snyk Labs implementations:
 
 | ID | Name | Severity | Kind |
 |----|------|----------|------|
-| SNYK-LABS-AMI-001 | EC2 instance is using an unapproved AMI | high | iac |
+| SNYK-LABS-AMI-001 | EC2 instance is using an unapproved AMI (template) | high | iac |
 | SNYK-LABS-GH-001 | GitHub default branch deletion protection | high | iac |
 | SNYK-LABS-IAM-PWD-001 | IAM account password policy minimum length | high | iac |
-| SNYK-LABS-S3-TAGS-001 | S3 bucket must declare owner and classification tags | medium | iac |
+| SNYK-LABS-S3-TAGS-001 | S3 bucket must declare owner and classification tags (template) | medium | iac |
 | SNYK-LABS-S3-ACL-001 | S3 bucket ACL must be private | critical | iac |
 | SNYK-LABS-VPC-001 | VPC must have flow logs unless tagged for exception | high | iac |
+
+## Template rules
+
+SNYK-LABS-AMI-001 (`_approved_amis`) and SNYK-LABS-S3-TAGS-001 (`_allowed_owners`, `_allowed_classifications`) are **templates**. Upstream filled their allow-lists with placeholder values (sample AMI IDs, `devteam1`..`devteam4`), and this pack's default branch is loaded by every repository that names it, so the placeholders flagged practically every EC2 instance and S3 bucket. The lists now ship empty and these rules report nothing until you fork this repository and fill them in. They cannot read the values from the scanned repository instead: Vulnesis rules only see `input.file_contents`, the `.vulnesis/` directory is never walked, and JSON files are not handed to Terraform-scoped rules.
 
 ## Structure
 
